@@ -1,0 +1,330 @@
+<?xml version="1.0" encoding="utf-8"?>
+<widget id="conventsystems.svardatagrid.SVARdatagrid" pluginWidget="true" offlineCapable="true"
+        supportedPlatform="Web"
+        xmlns="http://www.mendix.com/widget/1.0/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.mendix.com/widget/1.0/ ../node_modules/mendix/custom_widget.xsd">
+    <name>SVAR Data Grid</name>
+    <description>Data grid powered by SVAR React DataGrid with Mendix Datasource</description>
+
+    <studioProCategory>Data containers</studioProCategory>
+    <properties>
+        <propertyGroup caption="General">
+
+            <propertyGroup caption="Data source">
+                <property key="datasource" type="datasource" isList="true" required="true">
+                    <caption>Data source</caption>
+                    <description>Mendix object list to display in the grid</description>
+                </property>
+            </propertyGroup>
+
+            <propertyGroup caption="Columns">
+                <property key="columns" type="object" isList="true" required="true">
+                    <caption>Columns</caption>
+                    <description>Define one column per attribute</description>
+                    <properties>
+                        <propertyGroup caption="Column">
+                            <property key="showContentAs" type="enumeration" defaultValue="attribute">
+                                <caption>Show</caption>
+                                <description>How to display data in this column</description>
+                                <enumerationValues>
+                                    <enumerationValue key="attribute">Attribute</enumerationValue>
+                                    <enumerationValue key="dynamicText">Dynamic text</enumerationValue>
+                                    <enumerationValue key="customContent">Custom content</enumerationValue>
+                                </enumerationValues>
+                            </property>
+                            <property key="xpathName" type="string" required="false" defaultValue="">
+                                <caption>XPath name</caption>
+                                <description>Required for inline editing, filtering and sorting. Enter the attribute name as it appears in the XPath (e.g. the last segment of the path). Leave empty only for columns that do not need editing, filtering or sorting.</description>
+                            </property>
+                            <property key="attribute" type="attribute" dataSource="../datasource" required="false">
+                                <caption>Attribute</caption>
+                                <description>The attribute to show in this column</description>
+                                <attributeTypes>
+                                    <attributeType name="String"/>
+                                    <attributeType name="Integer"/>
+                                    <attributeType name="Long"/>
+                                    <attributeType name="Decimal"/>
+                                    <attributeType name="Boolean"/>
+                                    <attributeType name="DateTime"/>
+                                    <attributeType name="Enum"/>
+                                    <attributeType name="AutoNumber"/>
+                                </attributeTypes>
+                            </property>
+                            <property key="header" type="string" required="true">
+                                <caption>Header</caption>
+                                <description>Column header text</description>
+                            </property>
+                            <property key="width" type="integer" defaultValue="150">
+                                <caption>Width (px)</caption>
+                                <description>Column width in pixels (0 = auto/flexgrow)</description>
+                            </property>
+                            <property key="dynamicText" type="textTemplate" dataSource="../datasource" required="false">
+                                <caption>Dynamic text</caption>
+                                <description>Text template evaluated per row (active when Show = Dynamic text)</description>
+                            </property>
+                            <property key="content" type="widgets" dataSource="../datasource" required="false">
+                                <caption>Custom content</caption>
+                                <description>Widgets rendered per row, e.g. buttons or images (active when Show = Custom content)</description>
+                            </property>
+                            <property key="sortable" type="boolean" defaultValue="false">
+                                <caption>Sortable</caption>
+                                <description>Allow sorting on this column</description>
+                            </property>
+                            <property key="resizable" type="boolean" defaultValue="true">
+                                <caption>Resizable</caption>
+                                <description>Allow the user to resize this column</description>
+                            </property>
+                            <property key="freeze" type="enumeration" defaultValue="none">
+                                <caption>Freeze column</caption>
+                                <description>Pin this column to the left or right edge of the grid</description>
+                                <enumerationValues>
+                                    <enumerationValue key="none">No</enumerationValue>
+                                    <enumerationValue key="left">Left</enumerationValue>
+                                    <enumerationValue key="right">Right</enumerationValue>
+                                </enumerationValues>
+                            </property>
+                            <property key="flexgrow" type="boolean" defaultValue="false">
+                                <caption>Flex grow</caption>
+                                <description>Column expands to fill remaining grid width</description>
+                            </property>
+                            <property key="verticalHeader" type="boolean" defaultValue="false">
+                                <caption>Vertical header</caption>
+                                <description>Rotate the column header text 90 degrees</description>
+                            </property>
+                        </propertyGroup>
+                        <propertyGroup caption="Formatting">
+                            <property key="alignment" type="enumeration" defaultValue="auto">
+                                <caption>Alignment</caption>
+                                <description>Horizontal alignment (auto = right for numbers and dates, center for boolean, left otherwise)</description>
+                                <enumerationValues>
+                                    <enumerationValue key="auto">Auto</enumerationValue>
+                                    <enumerationValue key="left">Left</enumerationValue>
+                                    <enumerationValue key="center">Center</enumerationValue>
+                                    <enumerationValue key="right">Right</enumerationValue>
+                                </enumerationValues>
+                            </property>
+                            <property key="decimalPlaces" type="integer" defaultValue="-1">
+                                <caption>Decimal places</caption>
+                                <description>Fixed decimal places for numeric values (-1 = auto)</description>
+                            </property>
+                            <property key="currencySymbol" type="string" required="false" defaultValue="">
+                                <caption>Currency symbol</caption>
+                                <description>Prefix symbol added before the value, e.g. €, $, £ (only applied when Decimal places ≥ 0)</description>
+                            </property>
+                            <property key="dateFormat" type="string" required="false" defaultValue="">
+                                <caption>Date format</caption>
+                                <description>Pattern, e.g. dd-MM-yyyy  |  dd-MM-yyyy HH:mm  |  EEEE d MMMM yyyy  (empty = locale default)</description>
+                            </property>
+                            <property key="aggregateFunction" type="enumeration" defaultValue="none">
+                                <caption>Aggregate</caption>
+                                <description>Show an aggregate value in the column footer (requires Show footer to be enabled)</description>
+                                <enumerationValues>
+                                    <enumerationValue key="none">None</enumerationValue>
+                                    <enumerationValue key="sum">Sum</enumerationValue>
+                                    <enumerationValue key="count">Count</enumerationValue>
+                                    <enumerationValue key="average">Average</enumerationValue>
+                                </enumerationValues>
+                            </property>
+                            <property key="displayStyle" type="enumeration" defaultValue="default">
+                                <caption>Display style</caption>
+                                <description>Progress bar renders numeric values (0–100) as a horizontal bar with label</description>
+                                <enumerationValues>
+                                    <enumerationValue key="default">Default</enumerationValue>
+                                    <enumerationValue key="progressBar">Progress bar (0–100)</enumerationValue>
+                                </enumerationValues>
+                            </property>
+                        </propertyGroup>
+                        <propertyGroup caption="Filter">
+                            <property key="filterType" type="enumeration" defaultValue="none">
+                                <caption>Header filter</caption>
+                                <description>Shows a filter input below the column header. Text works for String and numeric attributes; Date picker for DateTime. Enum and Boolean automatically use a dropdown.</description>
+                                <enumerationValues>
+                                    <enumerationValue key="none">None</enumerationValue>
+                                    <enumerationValue key="text">Text</enumerationValue>
+                                    <enumerationValue key="datepicker">Date picker</enumerationValue>
+                                    <enumerationValue key="daterange">Date range (from/to)</enumerationValue>
+                                </enumerationValues>
+                            </property>
+                        </propertyGroup>
+                        <propertyGroup caption="Editing">
+                            <property key="editorType" type="enumeration" defaultValue="none">
+                                <caption>Editor</caption>
+                                <description>Inline cell editor activated by double-click. Text works for String, numeric and Boolean attributes; Date picker for DateTime.</description>
+                                <enumerationValues>
+                                    <enumerationValue key="none">None (read-only)</enumerationValue>
+                                    <enumerationValue key="text">Text</enumerationValue>
+                                    <enumerationValue key="datepicker">Date picker</enumerationValue>
+                                </enumerationValues>
+                            </property>
+                            <property key="onCellEditAction" type="action" dataSource="../datasource" required="false">
+                                <caption>On cell edited</caption>
+                                <description>Action fired in the context of the row after the cell value is changed and saved back to the attribute</description>
+                            </property>
+                        </propertyGroup>
+                    </properties>
+                </property>
+            </propertyGroup>
+
+        </propertyGroup>
+
+        <propertyGroup caption="Row Selection">
+            <property key="itemSelection" type="selection" dataSource="datasource">
+                <caption>Selection mode</caption>
+                <description>None = no selection. Single = one row at a time. Multi = multiple rows (Ctrl/Shift). Selected rows are automatically available to nanoflows/microflows called from toolbar buttons.</description>
+                <selectionTypes>
+                    <selectionType name="None"/>
+                    <selectionType name="Single"/>
+                    <selectionType name="Multi"/>
+                </selectionTypes>
+            </property>
+            <property key="selectionStyle" type="enumeration" defaultValue="row">
+                <caption>Selection style</caption>
+                <description>Row = click a row to select it. Checkbox = checkbox column per row.</description>
+                <enumerationValues>
+                    <enumerationValue key="row">Row</enumerationValue>
+                    <enumerationValue key="checkbox">Checkbox</enumerationValue>
+                </enumerationValues>
+            </property>
+            <property key="onRowSelectAction" type="action" dataSource="datasource" required="false">
+                <caption>On row selected</caption>
+                <description>Fires in the context of the (last) selected row when the selection changes</description>
+            </property>
+            <property key="autoSelectRow" type="integer" defaultValue="0">
+                <caption>Auto-select row on startup</caption>
+                <description>Automatically select this row when the grid loads. 0 = no auto-selection, 1 = first row, 2 = second row, etc. Fires On row selected if configured.</description>
+            </property>
+        </propertyGroup>
+
+        <propertyGroup caption="Behavior">
+            <property key="toolbarWidgets" type="widgets" required="false">
+                <caption>Toolbar widgets</caption>
+                <description>Additional widgets shown in the toolbar (e.g. import buttons)</description>
+            </property>
+            <property key="onRowClickAction" type="action" dataSource="datasource" required="false">
+                <caption>On row click</caption>
+                <description>Action to execute when the user clicks a row</description>
+            </property>
+            <property key="emptyPlaceholder" type="string" required="false" defaultValue="No data">
+                <caption>Empty placeholder</caption>
+                <description>Text shown when the data source returns no rows</description>
+            </property>
+            <property key="showFilterControls" type="boolean" defaultValue="true">
+                <caption>Show filter controls</caption>
+                <description>Show Show/Hide filters and Clear filters buttons above the grid</description>
+            </property>
+            <property key="showColumnPicker" type="boolean" defaultValue="false">
+                <caption>Show column picker</caption>
+                <description>Show a Columns button that lets the user show or hide individual columns</description>
+            </property>
+            <property key="showExportControls" type="boolean" defaultValue="false">
+                <caption>Show export buttons</caption>
+                <description>Show CSV and Excel export buttons in the toolbar (exports the filtered dataset)</description>
+            </property>
+            <property key="enableRowReorder" type="boolean" defaultValue="false">
+                <caption>Enable row reorder</caption>
+                <description>Show a drag handle column so the user can drag rows to a different position</description>
+            </property>
+            <property key="onRowReorderAction" type="action" dataSource="datasource" required="false">
+                <caption>On row reordered</caption>
+                <description>Action executed in the context of the moved row after it is dropped. Use this to update a sequence/sort-order attribute and commit the object.</description>
+            </property>
+            <property key="reorderTargetIdAttribute" type="attribute" required="false">
+                <caption>Reorder target row ID</caption>
+                <description>String attribute that receives the ID of the row now below the moved row (empty when moved to the last position). Read this value inside On row reordered to know the target position.</description>
+                <attributeTypes>
+                    <attributeType name="String"/>
+                </attributeTypes>
+            </property>
+        </propertyGroup>
+
+        <propertyGroup caption="Personalization">
+            <property key="configAttribute" type="attribute" required="false">
+                <caption>Configuration attribute</caption>
+                <description>Unlimited String attribute to persist filter visibility, column widths, sort and hidden columns. Surround the widget with a Data view to select an attribute.</description>
+                <attributeTypes>
+                    <attributeType name="String"/>
+                </attributeTypes>
+            </property>
+            <property key="onConfigChangeAction" type="action" required="false">
+                <caption>On configuration change</caption>
+                <description>Action executed after the configuration attribute is updated (e.g. to commit the object)</description>
+            </property>
+        </propertyGroup>
+
+        <propertyGroup caption="Pagination">
+            <property key="enablePagination" type="boolean" defaultValue="false">
+                <caption>Enable pagination</caption>
+                <description>Show page navigation controls</description>
+            </property>
+            <property key="pageSize" type="integer" defaultValue="20">
+                <caption>Page size</caption>
+                <description>Number of rows per page</description>
+            </property>
+            <property key="paginationPosition" type="enumeration" defaultValue="below">
+                <caption>Position</caption>
+                <description>Show the pagination bar above or below the grid</description>
+                <enumerationValues>
+                    <enumerationValue key="above">Above grid</enumerationValue>
+                    <enumerationValue key="below">Below grid</enumerationValue>
+                </enumerationValues>
+            </property>
+            <property key="paginationAlignment" type="enumeration" defaultValue="left">
+                <caption>Alignment</caption>
+                <description>Horizontal alignment of the pagination bar</description>
+                <enumerationValues>
+                    <enumerationValue key="left">Left</enumerationValue>
+                    <enumerationValue key="center">Center</enumerationValue>
+                    <enumerationValue key="right">Right</enumerationValue>
+                </enumerationValues>
+            </property>
+        </propertyGroup>
+
+        <propertyGroup caption="Appearance">
+            <property key="gridHeight" type="integer" defaultValue="400">
+                <caption>Grid height (px)</caption>
+                <description>Total height of the grid in pixels</description>
+            </property>
+            <property key="gridWidth" type="integer" defaultValue="0">
+                <caption>Grid width (px)</caption>
+                <description>Total width of the grid (0 = 100%)</description>
+            </property>
+            <property key="theme" type="enumeration" defaultValue="willow">
+                <caption>Theme</caption>
+                <description>Visual theme for the grid</description>
+                <enumerationValues>
+                    <enumerationValue key="willow">Willow (light)</enumerationValue>
+                    <enumerationValue key="willowDark">Willow Dark</enumerationValue>
+                    <enumerationValue key="material">Material</enumerationValue>
+                </enumerationValues>
+            </property>
+            <property key="enableHeader" type="boolean" defaultValue="true">
+                <caption>Show header</caption>
+                <description>Show column headers</description>
+            </property>
+            <property key="enableFooter" type="boolean" defaultValue="false">
+                <caption>Show footer</caption>
+                <description>Show column footers</description>
+            </property>
+            <property key="sortMarks" type="boolean" defaultValue="true">
+                <caption>Sort marks</caption>
+                <description>Show sort direction indicators on column headers</description>
+            </property>
+            <property key="rowStriping" type="boolean" defaultValue="false">
+                <caption>Row striping</caption>
+                <description>Alternate even rows with a subtle background color</description>
+            </property>
+            <property key="autoRowHeight" type="boolean" defaultValue="false">
+                <caption>Auto row height</caption>
+                <description>Rows expand vertically to fit their content (useful with custom content widgets or wrapped text)</description>
+            </property>
+        </propertyGroup>
+
+        <propertyGroup caption="Editing">
+            <property key="enableUndo" type="boolean" defaultValue="false">
+                <caption>Enable undo / redo</caption>
+                <description>Allow Ctrl+Z / Ctrl+Y to undo and redo inline cell edits</description>
+            </property>
+        </propertyGroup>
+
+    </properties>
+</widget>
